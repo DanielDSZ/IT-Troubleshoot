@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Backup do Outlook.</title>
+  <style>
+    /* Configurações de Página para Impressão / PDF */
+    @page {
+      size: A4;
+      margin: 20mm 18mm 20mm 18mm;
+      @bottom-left {
+        content: "Backup do Outlook — Documentação Técnica de Suporte";
+        font-family: "Helvetica Neue", Inter, Arial, sans-serif;
+        font-size: 8pt;
+        color: #7A8694;
+      }
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: "Helvetica Neue", Inter, Arial, sans-serif;
+        font-size: 8pt;
+        color: #7A8694;
+      }
+    }
+
+    @page :first {
+      margin: 0;
+      @bottom-left { content: none; }
+      @bottom-right { content: none; }
+    }
+
+    /* Reset e Base */
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Helvetica Neue", Inter, Arial, sans-serif;
+      font-size: 10pt;
+      line-height: 1.55;
+      color: #2D3748;
+      background-color: #FFFFFF;
+    }
+
+    /* Capa - Página Inteira Minimalista Moderna */
+    .cover-page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+      background-color: #D3DAE1;
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20mm 18mm 24mm 18mm;
+    }
+
+    /* Manchas de gradiente azul suave e desfocado */
+    .cover-bg-blur {
+      position: absolute;
+      inset: -40px;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(143, 180, 222, 0.85) 0%, rgba(143, 180, 222, 0) 48%),
+        radial-gradient(circle at 82% 15%, rgba(169, 200, 232, 0.9) 0%, rgba(169, 200, 232, 0) 45%),
+        radial-gradient(circle at 75% 78%, rgba(140, 196, 192, 0.42) 0%, rgba(140, 196, 192, 0) 42%),
+        radial-gradient(circle at 24% 85%, rgba(235, 196, 174, 0.36) 0%, rgba(235, 196, 174, 0) 38%),
+        radial-gradient(circle at 50% 50%, rgba(169, 200, 232, 0.5) 0%, rgba(211, 218, 225, 0) 60%);
+      filter: blur(42px);
+      z-index: 1;
+    }
+
+    /* Granulado sutil via SVG inline */
+    .cover-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      opacity: 0.22;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    .cover-header {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+    }
+
+    .cover-presenter {
+      text-align: right;
+      color: #404040;
+      font-size: 9.5pt;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .cover-presenter strong {
+      display: block;
+      font-weight: 700;
+      font-size: 8.5pt;
+      letter-spacing: 0.02em;
+    }
+
+    .cover-rule {
+      width: 100%;
+      height: 1px;
+      background-color: #404040;
+      opacity: 0.85;
+    }
+
+    .cover-title-block {
+      position: relative;
+      z-index: 3;
+      text-align: left;
+    }
+
+    .cover-title {
+      margin: 0;
+      font-size: 62pt;
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      color: #404040;
+    }
+
+    /* Conteúdo Interno */
+    .content {
+      padding: 0;
+    }
+
+    h1 {
+      font-size: 18pt;
+      font-weight: 700;
+      color: #2D3748;
+      border-bottom: 2px solid #4F7FB8;
+      padding-bottom: 5px;
+      margin-top: 22px;
+      margin-bottom: 12px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h1:first-of-type {
+      margin-top: 0;
+    }
+
+    h2 {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #4F7FB8;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #3A4756;
+      margin-top: 12px;
+      margin-bottom: 5px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 9px 0;
+      text-align: left;
+    }
+
+    ul, ol {
+      margin: 0 0 10px 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+
+    /* Sumário */
+    .toc {
+      background-color: #F7F9FC;
+      border: 1px solid #DCE3EC;
+      border-radius: 4px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      page-break-inside: avoid;
+    }
+
+    .toc ol {
+      margin: 0;
+      padding-left: 18px;
+      columns: 2;
+      column-gap: 24px;
+    }
+
+    .toc li {
+      margin-bottom: 5px;
+      font-size: 9.5pt;
+    }
+
+    .toc a {
+      color: #2D3748;
+      text-decoration: none;
+    }
+
+    .toc a:hover {
+      color: #4F7FB8;
+    }
+
+    /* Blocos de Código */
+    pre {
+      background-color: #F2F4F7;
+      border: 1px solid #D8DFE8;
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8.6pt;
+      line-height: 1.45;
+      color: #1F2933;
+      overflow-x: auto;
+      margin: 8px 0 12px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8.8pt;
+      background-color: #EEF2F6;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #1F2933;
+    }
+
+    pre code {
+      background-color: transparent;
+      padding: 0;
+    }
+
+    /* Caixas de Destaque: Dica, Atenção e Nota */
+    .callout {
+      padding: 10px 14px;
+      margin: 12px 0;
+      border-radius: 0 4px 4px 0;
+      border-left: 4px solid;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      font-size: 9.3pt;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 8pt;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .callout-tip {
+      background-color: #F0F6FC;
+      border-left-color: #4F7FB8;
+    }
+    .callout-tip .callout-title { color: #366294; }
+
+    .callout-warning {
+      background-color: #FDF3F2;
+      border-left-color: #C53030;
+    }
+    .callout-warning .callout-title { color: #9B2C2C; }
+
+    .callout-note {
+      background-color: #F4F6F8;
+      border-left-color: #6B7C93;
+    }
+    .callout-note .callout-title { color: #4A5568; }
+
+    /* Placeholder de Captura de Tela */
+    .screenshot-box {
+      border: 1.5px dashed #8FA4BC;
+      background-color: #F9FBFD;
+      color: #4A5E75;
+      padding: 14px 16px;
+      margin: 10px 0 14px 0;
+      text-align: center;
+      font-size: 8.8pt;
+      font-style: italic;
+      border-radius: 4px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* Tabelas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px 0;
+      font-size: 9pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    th {
+      background-color: #4F7FB8;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 9px;
+      border: 1px solid #4F7FB8;
+    }
+
+    td {
+      padding: 7px 9px;
+      border: 1px solid #DCE3EC;
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td {
+      background-color: #F7F9FC;
+    }
+
+    .step-result {
+      font-size: 8.8pt;
+      color: #366294;
+      background-color: #F4F8FC;
+      padding: 4px 8px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+
+    /* Links */
+    a {
+      color: #4F7FB8;
+      text-decoration: underline;
+    }
+
+    /* Última Página - Autor e Licença */
+    .last-page {
+      page-break-before: always;
+      break-before: page;
+      padding-top: 10px;
+    }
+
+    .meta-block {
+      background-color: #F7F9FC;
+      border: 1px solid #DCE3EC;
+      border-radius: 4px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      font-size: 10pt;
+    }
+
+    .meta-block p {
+      margin: 0 0 6px 0;
+    }
+
+    .meta-block p:last-child {
+      margin-bottom: 0;
+    }
+
+    .license-box {
+      background-color: #F9FAFB;
+      border: 1px solid #E2E8F0;
+      border-radius: 4px;
+      padding: 16px 18px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8.5pt;
+      line-height: 1.5;
+      color: #334155;
+      white-space: pre-wrap;
+    }
+
+    /* Visualização em tela */
+    @media screen {
+      body {
+        background-color: #E6EBF0;
+        padding: 20px 0;
+      }
+      .cover-page, .content-wrapper {
+        width: 210mm;
+        margin: 0 auto 20px auto;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      }
+      .content-wrapper {
+        background-color: #FFFFFF;
+        padding: 20mm 18mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. CAPA -->
+  <section class="cover-page">
+    <div class="cover-bg-blur"></div>
+    <div class="cover-grain"></div>
+
+    <div class="cover-header">
+      <div class="cover-presenter">
+        <strong>Presented by:</strong>
+        DanielDSZ
+      </div>
+      <div class="cover-rule"></div>
+    </div>
+
+    <div class="cover-title-block">
+      <h1 class="cover-title">Backup do<br>Outlook.</h1>
+    </div>
+  </section>
+
+  <!-- CONTEÚDO INTERNO -->
+  <div class="content-wrapper">
+    <div class="content">
+
+      <!-- 2. SUMÁRIO -->
+      <h1>Sumário</h1>
+      <nav class="toc">
+        <ol>
+          <li><a href="#visao-geral">Visão geral</a></li>
+          <li><a href="#prerequisitos">Pré-requisitos</a></li>
+          <li><a href="#conceitos-chave">Conceitos-chave</a></li>
+          <li><a href="#passo-a-passo">Passo a passo detalhado</a></li>
+          <li><a href="#verificacao">Como verificar que deu certo</a></li>
+          <li><a href="#dicas-boas-praticas">Dicas e boas práticas</a></li>
+          <li><a href="#solucao-problemas">Solução de problemas</a></li>
+          <li><a href="#reversao">Como desfazer ou reverter</a></li>
+          <li><a href="#referencias">Referências e documentação oficial</a></li>
+          <li><a href="#autor-licenca">Informações do autor e licença</a></li>
+        </ol>
+      </nav>
+
+      <!-- 3. VISÃO GERAL -->
+      <h1 id="visao-geral">1. Visão geral</h1>
+      <p>O backup do Microsoft Outlook consiste na exportação dos itens da caixa de correio (e-mails, contatos, calendários, tarefas e anotações) para um arquivo de dados local no formato <code>.pst</code> (<em>Personal Storage Table</em>), além da preservação opcional de arquivos de assinatura, modelos e autocompletar.</p>
+      <p>Este procedimento serve para técnicos de suporte que precisam salvaguardar dados antes de formatações, migrações de máquina, desligamento de colaboradores, arquivamento local ou recuperação de desastres.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Quando USAR</th>
+            <th>Quando NÃO usar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Troca de computador, formatação do Windows 11 ou recriação de perfil do Outlook.</td>
+            <td>Como único método de retenção corporativa (prefira retenção/arquivo-morto no Exchange Online / Microsoft Purview).</td>
+          </tr>
+          <tr>
+            <td>Contas POP3 ou pastas locais ("Somente neste computador") em contas IMAP.</td>
+            <td>No <strong>Novo Outlook para Windows</strong> (<em>New Outlook</em>), que não oferece suporte nativo à exportação para <code>.pst</code> no momento.</td>
+          </tr>
+          <tr>
+            <td>Arquivamento pontual de caixas de usuários desligados ou com cota próxima do limite.</td>
+            <td>Com o arquivo <code>.pst</code> armazenado diretamente em pastas sincronizadas pelo OneDrive ou compartilhamentos SMB em uso contínuo.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 4. PRÉ-REQUISITOS -->
+      <h1 id="prerequisitos">2. Pré-requisitos</h1>
+      <ul>
+        <li><strong>Sistema operacional:</strong> Windows 11 (22H2, 23H2 ou 24H2).</li>
+        <li><strong>Aplicativo:</strong> Microsoft Outlook <strong>Clássico</strong> (Microsoft 365 Apps). Verifique na barra superior se o botão <em>Testar o novo Outlook</em> / <em>Novo Outlook</em> está desativado.</li>
+        <li><strong>Permissões:</strong> Permissão de leitura/gravação na pasta de destino (ex.: <code>C:\Backups\Outlook\</code> ou unidade externa).</li>
+        <li><strong>Espaço em disco:</strong> Mínimo de 1,5x o tamanho atual da caixa de correio ou do arquivo <code>.ost</code>/<code>.pst</code> ativo.</li>
+        <li><strong>Rede e energia:</strong> Em notebooks, mantenha conectado ao carregador. Para contas Exchange/IMAP, assegure conexão estável para evitar exportação parcial de itens ainda não baixados.</li>
+        <li><strong>Materiais:</strong> Unidade externa, NAS ou pasta local segura com espaço livre; planilha ou ticket de suporte para registrar caminho, tamanho e data do backup.</li>
+      </ul>
+
+      <div class="callout callout-note">
+        <span class="callout-title">Nota — Versão do Outlook</span>
+        O Assistente de Importação e Exportação só existe no <strong>Outlook Clássico para Windows</strong>. Se a estação estiver usando o Novo Outlook, alterne para o Outlook Clássico antes de iniciar ou utilize o eDiscovery / exportação no portal do Microsoft 365 (quando aplicável ao administrador).
+      </div>
+
+      <!-- 5. CONCEITOS-CHAVE -->
+      <h1 id="conceitos-chave">3. Conceitos-chave</h1>
+      <table>
+        <thead>
+          <tr>
+            <th>Termo</th>
+            <th>Definição</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>PST</strong> (<em>Personal Storage Table</em>)</td>
+            <td>Arquivo de dados local do Outlook (<code>.pst</code>) que armazena cópias completas de e-mails, contatos, calendários, tarefas e notas. Pode ser transportado e aberto em outro computador.</td>
+          </tr>
+          <tr>
+            <td><strong>OST</strong> (<em>Offline Storage Table</em>)</td>
+            <td>Cache local sincronizado de contas Exchange Online, Microsoft 365 ou IMAP. <strong>Não</strong> deve ser copiado como backup simples, pois é vinculado ao perfil/conta original e não abre diretamente em outro Outlook.</td>
+          </tr>
+          <tr>
+            <td><strong>Modo Cache do Exchange</strong></td>
+            <td>Configuração que mantém uma cópia parcial ou completa da caixa de correio no disco local. Se estiver limitado (ex.: 12 meses), a exportação para <code>.pst</code> conterá apenas o período baixado.</td>
+          </tr>
+          <tr>
+            <td><strong>NK2 / Stream_Autocomplete</strong></td>
+            <td>Cache de sugestões de endereços digitados no campo "Para" (autocompletar). Não é incluído na exportação padrão de <code>.pst</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 6. PASSO A PASSO DETALHADO -->
+      <h1 id="passo-a-passo">4. Passo a passo detalhado</h1>
+
+      <h2>Etapa 1: Preparar a conta e garantir download completo</h2>
+      <ol>
+        <li>Abra o <strong>Outlook Clássico</strong> pelo menu Iniciar do Windows 11.</li>
+        <li>Verifique no canto inferior direito da barra de status se aparece <strong>Todas as pastas estão atualizadas</strong>.<br>
+        <span class="step-result">Resultado esperado: nenhuma sincronização pendente antes de iniciar.</span></li>
+        <li><strong>Apenas para contas Exchange / Microsoft 365:</strong> clique no menu <strong>Arquivo</strong> &rarr; <strong>Configurações da Conta</strong> &rarr; <strong>Configurações da Conta...</strong></li>
+        <li>Na aba <strong>Email</strong>, selecione a conta (ex.: <code>usuario@exemplo.com</code>) e clique em <strong>Alterar...</strong></li>
+        <li>Verifique o controle deslizante <strong>Baixar email pelos últimos:</strong>. Se for necessário backup integral, arraste-o para <strong>Todos</strong>, clique em <strong>Avançar</strong> &rarr; <strong>Concluir</strong> e reinicie o Outlook, aguardando o download completo.<br>
+        <span class="step-result">Resultado esperado: todos os e-mails antigos são sincronizados no cache local.</span></li>
+      </ol>
+
+      <div class="callout callout-warning">
+        <span class="callout-title">Atenção — Exportação incompleta</span>
+        Se o controle deslizante estiver em "1 ano" (padrão comum do Microsoft 365), o arquivo <code>.pst</code> exportado <strong>não conterá</strong> e-mails mais antigos do que 12 meses.
+      </div>
+
+      <h2>Etapa 2: Exportar a caixa de correio para um arquivo PST</h2>
+      <ol>
+        <li>No Outlook Clássico, crie antes a pasta de destino no Explorador de Arquivos (ex.: <code>C:\Backups\Outlook</code>) para facilitar a seleção.</li>
+        <li>No canto superior esquerdo do Outlook, clique em <strong>Arquivo</strong>.</li>
+        <li>No menu lateral esquerdo, clique em <strong>Abrir e Exportar</strong>.</li>
+        <li>Clique em <strong>Importar/Exportar</strong> para abrir o Assistente de Importação e Exportação.</li>
+        <li>Selecione <strong>Exportar para um arquivo</strong> e clique em <strong>Avançar</strong>.</li>
+        <li>Selecione <strong>Arquivo de Dados do Outlook (.pst)</strong> e clique em <strong>Avançar</strong>.</li>
+        <li>Selecione a <strong>raiz da conta de e-mail</strong> desejada (ex.: <code>usuario@exemplo.com</code>) — e <strong>não</strong> apenas a Caixa de Entrada.</li>
+        <li>Marque a caixa <strong>Incluir subpastas</strong> e clique em <strong>Avançar</strong>.<br>
+        <span class="step-result">Resultado esperado: todas as pastas (Caixa de Entrada, Enviados, Contatos, Calendário, pastas pessoais) serão incluídas.</span></li>
+        <li>Em <strong>Salvar arquivo exportado como</strong>, clique em <strong>Procurar...</strong>, navegue até <code>C:\Backups\Outlook</code>, defina o nome <code>usuario-backup-2026-12-21.pst</code> e clique em <strong>OK</strong>.</li>
+        <li>Em Opções, mantenha <strong>Substituir duplicatas pelos itens exportados</strong> (padrão para novo arquivo) e clique em <strong>Concluir</strong>.</li>
+        <li>Na janela <strong>Criar Arquivo de Dados do Outlook</strong>, defina uma senha opcional (ou deixe em branco se o backup for armazenado em local criptografado/BitLocker) e clique em <strong>OK</strong>.<br>
+        <span class="step-result">Resultado esperado: uma barra de progresso será exibida enquanto o Outlook gera o arquivo <code>.pst</code>. Não feche o Outlook até que ela desapareça.</span></li>
+      </ol>
+
+      <div class="callout callout-tip">
+        <span class="callout-title">Dica — Senha do PST</span>
+        Se optar por definir senha no arquivo <code>.pst</code>, registre-a no cofre de senhas corporativo vinculado ao ticket. Sem a senha, a equipe de suporte não conseguirá abrir o arquivo posteriormente.
+      </div>
+
+      <h2>Etapa 3: Fazer backup de assinaturas e cache de autocompletar</h2>
+      <p>O arquivo <code>.pst</code> não inclui assinaturas nem sugestões de preenchimento automático de e-mail. Copie esses itens manualmente via PowerShell:</p>
+      <ol>
+        <li>Pressione <code>Win + X</code> e selecione <strong>Terminal</strong> (PowerShell).</li>
+        <li>Execute o bloco de comandos abaixo para criar a subpasta e copiar as assinaturas e o cache de autocompletar (substitua o caminho de destino conforme o seu ambiente):</li>
+      </ol>
+      <pre><code>$Destino = "C:\Backups\Outlook\Extras"
+New-Item -ItemType Directory -Force -Path $Destino | Out-Null
+
+# Copiar assinaturas do Outlook (Classic)
+if (Test-Path "$env:APPDATA\Microsoft\Signatures") {
+    Copy-Item -Path "$env:APPDATA\Microsoft\Signatures\*" -Destination "$Destino\Signatures" -Recurse -Force
+}
+
+# Copiar cache de autocompletar (Stream_Autocomplete)
+$RoamCache = "$env:LOCALAPPDATA\Microsoft\Outlook\RoamCache"
+if (Test-Path $RoamCache) {
+    Copy-Item -Path "$RoamCache\Stream_Autocomplete*.dat" -Destination "$Destino" -Force
+}</code></pre>
+      <p><span class="step-result">Resultado esperado: arquivos de assinatura (<code>.htm</code>, <code>.rtf</code>, <code>.txt</code>) e <code>Stream_Autocomplete*.dat</code> copiados sem erros para <code>C:\Backups\Outlook\Extras</code>.</span></p>
+
+      <div class="callout callout-note">
+        <span class="callout-title">Nota — Caminho dependente de versão</span>
+        Em contas com <em>Assinaturas em Roaming</em> ativadas no Microsoft 365, as assinaturas são sincronizadas na nuvem automaticamente pela conta e podem não estar presentes localmente em <code>%APPDATA%\Microsoft\Signatures</code>.
+      </div>
+
+      <!-- 7. VERIFICAÇÃO -->
+      <h1 id="verificacao">5. Como verificar que deu certo</h1>
+      <ol>
+        <li>No PowerShell ou Explorador de Arquivos, confira se o arquivo <code>.pst</code> foi criado e possui tamanho compatível (maior que poucos kilobytes):
+          <pre><code>Get-Item "C:\Backups\Outlook\usuario-backup-2026-12-21.pst" | Select-Object Name, @{N="TamanhoMB";E={[math]::Round($_.Length/1MB,2)}}, LastWriteTime</code></pre>
+        </li>
+        <li>No Outlook Clássico, clique em <strong>Arquivo</strong> &rarr; <strong>Abrir e Exportar</strong> &rarr; <strong>Abrir Arquivo de Dados do Outlook</strong> e selecione o <code>.pst</code> recém-criado.</li>
+        <li>No painel esquerdo, expanda a estrutura do novo arquivo (geralmente exibida como <em>Arquivo de Dados do Outlook</em>) e valide a presença de <strong>Caixa de Entrada</strong>, <strong>Itens Enviados</strong>, <strong>Calendário</strong> e <strong>Contatos</strong>, conferindo se o e-mail mais antigo e o mais recente estão presentes.</li>
+        <li>Após validar, clique com o botão direito sobre o nome do arquivo no painel esquerdo e selecione <strong>Fechar "Arquivo de Dados do Outlook"</strong> para não deixar o backup montado acidentalmente em uso diário.</li>
+      </ol>
+
+      <!-- 8. DICAS E BOAS PRÁTICAS -->
+      <h1 id="dicas-boas-praticas">6. Dicas e boas práticas</h1>
+      <ul>
+        <li><strong>Limite de tamanho do PST:</strong> O limite padrão para arquivos <code>.pst</code> no Outlook do Microsoft 365 é de <strong>50 GB</strong>. Para caixas maiores, divida a exportação por pastas ou utilize filtros por data durante o assistente.</li>
+        <li><strong>Armazenamento seguro:</strong> Não mantenha o <code>.pst</code> aberto a partir de pastas sincronizadas pelo OneDrive ou compartilhamentos de rede, pois isso pode corromper o arquivo. Faça o backup em disco local, feche o Outlook e então transfira a cópia final para o destino seguro.</li>
+        <li><strong>Nomenclatura padronizada:</strong> Adote o padrão <code>usuario-backup-AAAA-MM-DD.pst</code> para rastreabilidade em chamados e auditorias.</li>
+        <li><strong>Integridade (Hash):</strong> Para backups críticos ou migrações, gere o hash SHA-256 antes e depois da cópia para a mídia externa:
+          <pre><code>Get-FileHash "C:\Backups\Outlook\usuario-backup-2026-12-21.pst" -Algorithm SHA256</code></pre>
+        </li>
+      </ul>
+
+      <!-- 9. SOLUÇÃO DE PROBLEMAS -->
+      <h1 id="solucao-problemas">7. Solução de problemas</h1>
+      <table>
+        <thead>
+          <tr>
+            <th>Problema</th>
+            <th>Causa provável</th>
+            <th>Solução</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Opção <strong>Importar/Exportar</strong> está esmaecida (desabilitada).</td>
+            <td>O usuário está no <strong>Novo Outlook</strong> ou há política de grupo (GPO) restringindo exportação de PST.</td>
+            <td>Alterne para o Outlook Clássico. Se persistir, verifique com o administrador de TI a chave de registro/GPO <code>DisablePst</code>.</td>
+          </tr>
+          <tr>
+            <td>Arquivo <code>.pst</code> exportado é muito pequeno ou faltam e-mails antigos.</td>
+            <td>Modo Cache do Exchange configurado para baixar apenas parte dos e-mails (ex.: 12 meses).</td>
+            <td>Ajuste o controle deslizante para <strong>Todos</strong> (Etapa 1), aguarde a sincronização completa e refaça a exportação.</td>
+          </tr>
+          <tr>
+            <td>Erro: <em>"Não é possível encontrar este arquivo"</em> ou falha de leitura ao abrir o PST.</td>
+            <td>Arquivo corrompido ou fechamento abrupto durante a exportação.</td>
+            <td>Execute a Ferramenta de Reparo da Caixa de Entrada (<code>SCANPST.EXE</code>), localizada geralmente em <code>C:\Program Files\Microsoft Office\root\Office16\</code>.</td>
+          </tr>
+          <tr>
+            <td>Outlook trava durante a exportação.</td>
+            <td>Caixa muito grande (&gt; 30 GB) ou falta de espaço livre no disco de destino.</td>
+            <td>Libere espaço em disco e exporte por partes (selecione pastas específicas ou use o botão <strong>Filtro</strong> no assistente para dividir por intervalo de datas).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 10. COMO DESFAZER OU REVERTER -->
+      <h1 id="reversao">8. Como desfazer ou reverter</h1>
+      <p>O processo de exportação para <code>.pst</code> é <strong>somente leitura</strong> em relação à caixa original — ele não apaga nem altera os e-mails na conta do usuário. Se precisar desfazer ações relacionadas ao backup:</p>
+      <ol>
+        <li><strong>Desconectar um PST aberto para teste:</strong> No painel esquerdo do Outlook, clique com o botão direito no nó do arquivo de backup &rarr; <strong>Fechar "Arquivo de Dados do Outlook"</strong>.</li>
+        <li><strong>Reverter o Modo Cache do Exchange:</strong> Caso tenha alterado de "1 ano" para "Todos" na Etapa 1, volte em <strong>Arquivo</strong> &rarr; <strong>Configurações da Conta</strong> &rarr; <strong>Alterar</strong>, reposicione o controle deslizante para o valor original e reinicie o Outlook.</li>
+        <li><strong>Excluir o arquivo de backup temporário:</strong> Após confirmar que a migração/restauração foi concluída e homologada pelo usuário, exclua com segurança os arquivos em <code>C:\Backups\Outlook\</code>.</li>
+      </ol>
+
+      <!-- 11. REFERÊNCIAS E DOCUMENTAÇÃO OFICIAL -->
+      <h1 id="referencias">9. Referências e documentação oficial</h1>
+      <ul>
+        <li>Microsoft Support — Exportar e-mails, contatos e itens de calendário para o Outlook usando um arquivo .pst: <a href="https://support.microsoft.com/pt-br/office/exportar-emails-contatos-e-itens-de-calend%C3%A1rio-para-o-outlook-usando-um-arquivo-pst-14252b52-3075-4e9b-be4e-ff9ef1068f91">support.microsoft.com</a> (verificar na página oficial).</li>
+        <li>Microsoft Support — Importar e-mails, contatos e calendário de um arquivo .pst do Outlook: <a href="https://support.microsoft.com/pt-br/office/importar-emails-contatos-e-calend%C3%A1rio-de-um-arquivo-pst-do-outlook-431a8e9a-f99f-4d5f-ae48-ded54b3440ac">support.microsoft.com</a> (verificar na página oficial).</li>
+        <li>Microsoft Support — Reparar arquivos de dados do Outlook (.pst e .ost) / SCANPST.EXE: <a href="https://support.microsoft.com/pt-br/office/reparar-arquivos-de-dados-do-outlook-pst-e-ost-25663bc3-11ec-4412-86c4-60458afc5253">support.microsoft.com</a> (verificar na página oficial).</li>
+        <li>Microsoft Learn — Limites de tamanho de arquivos .pst e .ost no Outlook: <a href="https://learn.microsoft.com/pt-br/troubleshoot/outlook/data-files/file-size-limits">learn.microsoft.com</a> (verificar na página oficial).</li>
+      </ul>
+
+      <!-- 12. ÚLTIMA PÁGINA: AUTOR E LICENÇA -->
+      <section class="last-page" id="autor-licenca">
+        <h1>Informações do autor e licença</h1>
+
+        <div class="meta-block">
+          <p><strong>Autor:</strong> DanielDSZ &middot; github.com/DanielDSZ &middot; imdaniel.ds@gmail.com</p>
+          <p><strong>Data:</strong> 12/21/2026</p>
+          <p><strong>Licença:</strong> MIT License</p>
+        </div>
+
+        <div class="license-box">MIT License
+
+Copyright (c) 2026 DanielDSZ
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</div>
+      </section>
+
+    </div>
+  </div>
+
+</body>
+</html>
