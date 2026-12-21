@@ -160,5 +160,3 @@ net use Z: /delete
 ## License
 
 [MIT](https://choosealicense.com/licenses/mit/)
-
-```
