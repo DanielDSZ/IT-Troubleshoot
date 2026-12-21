@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Mapeamento de Pasta.</title>
+  <style>
+    /* Configurações de Página para Impressão / PDF */
+    @page {
+      size: A4;
+      margin: 20mm 18mm 20mm 18mm;
+      @bottom-left {
+        content: "Mapeamento de Pasta — Documentação Técnica de Suporte";
+        font-family: "Helvetica Neue", Inter, Arial, sans-serif;
+        font-size: 8pt;
+        color: #7A8694;
+      }
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: "Helvetica Neue", Inter, Arial, sans-serif;
+        font-size: 8pt;
+        color: #7A8694;
+      }
+    }
+
+    @page :first {
+      margin: 0;
+      @bottom-left { content: none; }
+      @bottom-right { content: none; }
+    }
+
+    /* Reset e Base */
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Helvetica Neue", Inter, Arial, sans-serif;
+      font-size: 10pt;
+      line-height: 1.55;
+      color: #2D3748;
+      background-color: #FFFFFF;
+    }
+
+    /* Capa - Página Inteira Minimalista Moderna */
+    .cover-page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+      background-color: #D3DAE1;
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20mm 18mm 24mm 18mm;
+    }
+
+    /* Manchas de gradiente azul suave e desfocado */
+    .cover-bg-blur {
+      position: absolute;
+      inset: -40px;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(143, 180, 222, 0.85) 0%, rgba(143, 180, 222, 0) 48%),
+        radial-gradient(circle at 82% 15%, rgba(169, 200, 232, 0.9) 0%, rgba(169, 200, 232, 0) 45%),
+        radial-gradient(circle at 75% 78%, rgba(140, 196, 192, 0.42) 0%, rgba(140, 196, 192, 0) 42%),
+        radial-gradient(circle at 24% 85%, rgba(235, 196, 174, 0.36) 0%, rgba(235, 196, 174, 0) 38%),
+        radial-gradient(circle at 50% 50%, rgba(169, 200, 232, 0.5) 0%, rgba(211, 218, 225, 0) 60%);
+      filter: blur(42px);
+      z-index: 1;
+    }
+
+    /* Granulado sutil via SVG inline */
+    .cover-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      opacity: 0.22;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    .cover-header {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+    }
+
+    .cover-presenter {
+      text-align: right;
+      color: #404040;
+      font-size: 9.5pt;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .cover-presenter strong {
+      display: block;
+      font-weight: 700;
+      font-size: 8.5pt;
+      letter-spacing: 0.02em;
+    }
+
+    .cover-rule {
+      width: 100%;
+      height: 1px;
+      background-color: #404040;
+      opacity: 0.85;
+    }
+
+    .cover-title-block {
+      position: relative;
+      z-index: 3;
+      text-align: left;
+    }
+
+    .cover-title {
+      margin: 0;
+      font-size: 58pt;
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      color: #404040;
+    }
+
+    /* Conteúdo Interno */
+    .content {
+      padding: 0;
+    }
+
+    h1 {
+      font-size: 18pt;
+      font-weight: 700;
+      color: #2D3748;
+      border-bottom: 2px solid #4F7FB8;
+      padding-bottom: 5px;
+      margin-top: 22px;
+      margin-bottom: 12px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h1:first-of-type {
+      margin-top: 0;
+    }
+
+    h2 {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #4F7FB8;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 9px 0;
+      text-align: left;
+    }
+
+    ul, ol {
+      margin: 0 0 10px 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+
+    /* Sumário */
+    .toc {
+      background-color: #F7F9FC;
+      border: 1px solid #DCE3EC;
+      border-radius: 4px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      page-break-inside: avoid;
+    }
+
+    .toc ol {
+      margin: 0;
+      padding-left: 18px;
+      columns: 2;
+      column-gap: 24px;
+    }
+
+    .toc li {
+      margin-bottom: 5px;
+      font-size: 9.5pt;
+    }
+
+    .toc a {
+      color: #2D3748;
+      text-decoration: none;
+    }
+
+    /* Blocos de Código */
+    pre {
+      background-color: #F2F4F7;
+      border: 1px solid #D8DFE8;
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8.6pt;
+      line-height: 1.45;
+      color: #1F2933;
+      overflow-x: auto;
+      margin: 8px 0 12px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8.8pt;
+      background-color: #EEF2F6;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #1F2933;
+    }
+
+    pre code {
+      background-color: transparent;
+      padding: 0;
+    }
+
+    /* Caixas de Destaque */
+    .callout {
+      padding: 10px 14px;
+      margin: 12px 0;
+      border-radius: 0 4px 4px 0;
+      border-left: 4px solid;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      font-size: 9.3pt;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 8pt;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .callout-tip {
+      background-color: #F0F6FC;
+      border-left-color: #4F7FB8;
+    }
+    .callout-tip .callout-title { color: #366294; }
+
+    .callout-warning {
+      background-color: #FDF3F2;
+      border-left-color: #C53030;
+    }
+    .callout-warning .callout-title { color: #9B2C2C; }
+
+    .callout-note {
+      background-color: #F4F6F8;
+      border-left-color: #6B7C93;
+    }
+    .callout-note .callout-title { color: #4A5568; }
+
+    /* Placeholder de Captura de Tela */
+    .screenshot-box {
+      border: 1.5px dashed #8FA4BC;
+      background-color: #F9FBFD;
+      color: #4A5E75;
+      padding: 14px 16px;
+      margin: 10px 0 14px 0;
+      text-align: center;
+      font-size: 8.8pt;
+      font-style: italic;
+      border-radius: 4px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* Tabelas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px 0;
+      font-size: 9pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    th {
+      background-color: #4F7FB8;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 9px;
+      border: 1px solid #4F7FB8;
+    }
+
+    td {
+      padding: 7px 9px;
+      border: 1px solid #DCE3EC;
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td {
+      background-color: #F7F9FC;
+    }
+
+    .step-result {
+      font-size: 8.8pt;
+      color: #366294;
+      background-color: #F4F8FC;
+      padding: 4px 8px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+
+    a {
+      color: #4F7FB8;
+      text-decoration: underline;
+    }
+
+    /* Última Página */
+    .last-page {
+      page-break-before: always;
+      break-before: page;
+      padding-top: 10px;
+    }
+
+    .meta-block {
+      background-color: #F7F9FC;
+      border: 1px solid #DCE3EC;
+      border-radius: 4px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      font-size: 10pt;
+    }
+
+    .meta-block p {
+      margin: 0 0 6px 0;
+    }
+
+    .meta-block p:last-child {
+      margin-bottom: 0;
+    }
+
+    .license-box {
+      background-color: #F9FAFB;
+      border: 1px solid #E2E8F0;
+      border-radius: 4px;
+      padding: 16px 18px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8.5pt;
+      line-height: 1.5;
+      color: #334155;
+      white-space: pre-wrap;
+    }
+
+    @media screen {
+      body {
+        background-color: #E6EBF0;
+        padding: 20px 0;
+      }
+      .cover-page, .content-wrapper {
+        width: 210mm;
+        margin: 0 auto 20px auto;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      }
+      .content-wrapper {
+        background-color: #FFFFFF;
+        padding: 20mm 18mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. CAPA -->
+  <section class="cover-page">
+    <div class="cover-bg-blur"></div>
+    <div class="cover-grain"></div>
+
+    <div class="cover-header">
+      <div class="cover-presenter">
+        <strong>Presented by:</strong>
+        DanielDSZ
+      </div>
+      <div class="cover-rule"></div>
+    </div>
+
+    <div class="cover-title-block">
+      <h1 class="cover-title">Mapeamento<br>de Pasta.</h1>
+    </div>
+  </section>
+
+  <!-- CONTEÚDO INTERNO -->
+  <div class="content-wrapper">
+    <div class="content">
+
+      <!-- 2. SUMÁRIO -->
+      <h1>Sumário</h1>
+      <nav class="toc">
+        <ol>
+          <li><a href="#visao-geral">Visão geral</a></li>
+          <li><a href="#prerequisitos">Pré-requisitos</a></li>
+          <li><a href="#conceitos-chave">Conceitos-chave</a></li>
+          <li><a href="#passo-a-passo">Passo a passo detalhado</a></li>
+          <li><a href="#verificacao">Como verificar que deu certo</a></li>
+          <li><a href="#dicas-boas-praticas">Dicas e boas práticas</a></li>
+          <li><a href="#solucao-problemas">Solução de problemas</a></li>
+          <li><a href="#reversao">Como desfazer ou reverter</a></li>
+          <li><a href="#referencias">Referências e documentação oficial</a></li>
+          <li><a href="#autor-licenca">Informações do autor e licença</a></li>
+        </ol>
+      </nav>
+
+      <!-- 3. VISÃO GERAL -->
+      <h1 id="visao-geral">1. Visão geral</h1>
+      <p>O mapeamento de pasta de rede consiste em associar um compartilhamento remoto (SMB/CIFS) a uma letra de unidade local (como <code>Z:</code>) no Windows 11, permitindo acesso rápido por aplicações legadas, scripts e pelo Explorador de Arquivos.</p>
+      <p>Este guia abrange tanto as ferramentas nativas (Explorador de Arquivos, <code>net use</code> e PowerShell) quanto o processo operacional de suporte para implantação, validação e reversão.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Quando USAR</th>
+            <th>Quando NÃO usar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Sistemas ou planilhas com caminhos fixos baseados em letra de unidade (ex.: <code>Z:\Financeiro</code>).</td>
+            <td>Acesso eventual a arquivos (prefira atalho ou acesso direto via caminho UNC <code>\\192.0.2.10\share</code>).</td>
+          </tr>
+          <tr>
+            <td>Padronização de estações de trabalho em rede local ou VPN corporativa.</td>
+            <td>Bibliotecas colaborativas na nuvem com sincronização nativa (prefira cliente OneDrive / SharePoint).</td>
+          </tr>
+          <tr>
+            <td>Diagnóstico de permissões NTFS/SMB e reconexão automatizada em chamados.</td>
+            <td>Armazenamento contínuo de bancos de dados locais ou arquivos <code>.pst</code> ativos do Outlook.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 4. PRÉ-REQUISITOS -->
+      <h1 id="prerequisitos">2. Pré-requisitos</h1>
+      <ul>
+        <li><strong>Sistema operacional:</strong> Windows 11 (Pro, Enterprise ou Education).</li>
+        <li><strong>Conectividade:</strong> Resolução de nome (DNS/NetBIOS) ou alcance IP (ex.: <code>192.0.2.10</code>) e porta TCP <code>445</code> (SMB) liberada entre estação e servidor.</li>
+        <li><strong>Permissões:</strong> Conta de usuário com permissão de leitura/gravação no compartilhamento e nas permissões NTFS da pasta.</li>
+        <li><strong>Serviços ativos:</strong> Cliente SMB habilitado no Windows 11; em ambientes corporativos, VPN conectada quando fora da LAN.</li>
+        <li><strong>Informações preparadas:</strong> Caminho UNC do compartilhamento, letra de unidade livre e credenciais (quando não usar SSO/Kerberos).</li>
+      </ul>
+
+      <div class="callout callout-note">
+        <span class="callout-title">Nota — Segurança SMB</span>
+        Ambientes atuais do Windows 11 priorizam SMB 3.x com assinatura/criptografia. Evite reativar SMBv1 salvo exceção formalmente aprovada por segurança.
+      </div>
+
+      <!-- 5. CONCEITOS-CHAVE -->
+      <h1 id="conceitos-chave">3. Conceitos-chave</h1>
+      <table>
+        <thead>
+          <tr>
+            <th>Termo</th>
+            <th>Definição</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Caminho UNC</strong></td>
+            <td>Notação de rede no formato <code>\\servidor\compartilhamento</code> (ex.: <code>\\192.0.2.10\departamentos</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Unidade mapeada</strong></td>
+            <td>Letra local (<code>D:</code> a <code>Z:</code>) vinculada a um caminho UNC na sessão do usuário.</td>
+          </tr>
+          <tr>
+            <td><strong>SMB / CIFS</strong></td>
+            <td>Protocolo de compartilhamento de arquivos e impressoras usado pelo Windows.</td>
+          </tr>
+          <tr>
+            <td><strong>Persistência</strong></td>
+            <td>Configuração para que o Windows tente reconectar a unidade após reiniciar (pode falhar se a VPN ainda não estiver ativa no logon).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 6. PASSO A PASSO DETALHADO -->
+      <h1 id="passo-a-passo">4. Passo a passo detalhado</h1>
+
+      <h2>Etapa 1: Mapear via Explorador de Arquivos (interface gráfica)</h2>
+      <ol>
+        <li>Pressione <code>Win + E</code> para abrir o <strong>Explorador de Arquivos</strong>.</li>
+        <li>No painel esquerdo, clique em <strong>Este computador</strong>.</li>
+        <li>Na barra superior (ou menu de contexto), clique em <strong>Mapear unidade de rede...</strong></li>
+        <li>No campo <strong>Unidade</strong>, selecione uma letra disponível (ex.: <code>Z:</code>).</li>
+        <li>No campo <strong>Pasta</strong>, digite o caminho UNC (ex.: <code>\\192.0.2.10\financeiro</code>).</li>
+        <li>Marque <strong>Reconectar ao entrar</strong> apenas se a estação tiver acesso à rede no momento do logon; se exigir credencial diferente, marque <strong>Conectar usando credenciais diferentes</strong>.</li>
+        <li>Clique em <strong>Concluir</strong> e, se solicitado, informe <code>EXEMPLO\usuario</code> e a senha.<br>
+        <span class="step-result">Resultado esperado: a nova unidade aparece em "Locais de rede" e a pasta abre no Explorador.</span></li>
+      </ol>
+
+      <div class="screenshot-box">
+        [Inserir captura de tela: Janela "Mapear unidade de rede" com Unidade "Z:", Pasta "\\192.0.2.10\financeiro" e opções marcadas]
+      </div>
+
+      <h2>Etapa 2: Mapear via Prompt de Comando (net use)</h2>
+      <ol>
+        <li>Abra o <strong>Terminal</strong> ou <strong>Prompt de Comando</strong> (sem necessidade de elevar, salvo se precisar mapear no contexto administrativo).</li>
+        <li>Execute o comando abaixo para mapear de forma persistente usando a sessão atual:</li>
+      </ol>
+      <pre><code>net use Z: \\192.0.2.10\financeiro /persistent:yes</code></pre>
+      <p>Se precisar autenticar com outro usuário corporativo:</p>
+      <pre><code>net use Z: \\192.0.2.10\financeiro /user:EXEMPLO\usuario /persistent:yes</code></pre>
+      <p><span class="step-result">Resultado esperado: retorno "O comando foi concluído com êxito."</span></p>
+
+      <div class="callout callout-warning">
+        <span class="callout-title">Atenção — Conflito de credenciais SMB</span>
+        O protocolo SMB não permite múltiplas conexões simultâneas ao mesmo servidor (IP ou nome) com credenciais diferentes na mesma sessão. Feche conexões ativas antes de trocar o usuário.
+      </div>
+
+      <h2>Etapa 3: Mapear via PowerShell</h2>
+      <ol>
+        <li>Abra o <strong>PowerShell</strong>.</li>
+        <li>Execute o mapeamento utilizando <code>New-PSDrive</code> (com <code>-Persist</code> para ficar visível no Explorador de Arquivos):</li>
+      </ol>
+      <pre><code>New-PSDrive -Name "Z" -PSProvider "FileSystem" -Root "\\192.0.2.10\financeiro" -Persist</code></pre>
+      <p><span class="step-result">Resultado esperado: objeto da unidade exibido no terminal com Used/Free e Root correspondente.</span></p>
+
+      <div class="callout callout-tip">
+        <span class="callout-title">Dica — Automação corporativa</span>
+        Em domínios Active Directory ou Intune, prefira políticas de Preferências de Unidade (GPP) ou scripts de logon controlados em vez de mapeamentos manuais isolados.
+      </div>
+
+      <!-- 7. VERIFICAÇÃO -->
+      <h1 id="verificacao">5. Como verificar que deu certo</h1>
+      <ol>
+        <li>No PowerShell, liste as unidades mapeadas e confirme o caminho de destino:
+          <pre><code>net use
+Get-PSDrive -PSProvider FileSystem | Where-Object { $_.DisplayRoot }</code></pre>
+        </li>
+        <li>Teste leitura e escrita (se o usuário tiver permissão de escrita) criando e removendo um arquivo temporário de teste em <code>Z:\</code>.</li>
+        <li>Reinicie a estação (ou reconecte a VPN) e confira se <code>Z:</code> permanece acessível.</li>
+      </ol>
+
+      <!-- 8. DICAS E BOAS PRÁTICAS -->
+      <h1 id="dicas-boas-praticas">6. Dicas e boas práticas</h1>
+      <ul>
+        <li><strong>Use DNS interno quando possível:</strong> nomes como <code>\\arquivos.exemplo.com\share</code> facilitam migrações de IP em relação a endereços fixos.</li>
+        <li><strong>Evite letras reservadas:</strong> não utilize <code>A:</code>, <code>B:</code> ou letras já atribuídas a partições/leitores locais.</li>
+        <li><strong>Documente no ticket:</strong> registre letra, caminho UNC, conta utilizada e se houve necessidade de credencial salva no Gerenciador de Credenciais.</li>
+      </ul>
+
+      <!-- 9. SOLUÇÃO DE PROBLEMAS -->
+      <h1 id="solucao-problemas">7. Solução de problemas</h1>
+      <table>
+        <thead>
+          <tr>
+            <th>Problema</th>
+            <th>Causa provável</th>
+            <th>Solução</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Erro <code>System error 53</code> / Caminho de rede não encontrado.</td>
+            <td>Falha de DNS, VPN desconectada ou porta TCP 445 bloqueada.</td>
+            <td>Teste <code>Test-NetConnection 192.0.2.10 -Port 445</code> no PowerShell e valide rota/VPN.</td>
+          </tr>
+          <tr>
+            <td>Erro <code>System error 1219</code> (múltiplas conexões).</td>
+            <td>Sessão SMB já aberta com outro usuário para o mesmo servidor.</td>
+            <td>Execute <code>net use * /delete</code> (após salvar trabalhos) ou feche janelas UNC abertas e tente novamente.</td>
+          </tr>
+          <tr>
+            <td>Unidade aparece com <strong>X vermelho</strong> após reiniciar.</td>
+            <td>Rede/VPN ainda não estava pronta no momento do logon.</td>
+            <td>Abra a unidade para forçar reconexão ou reexecute o mapeamento via script pós-VPN.</td>
+          </tr>
+          <tr>
+            <td>Acesso negado ao abrir subpastas.</td>
+            <td>Permissão de compartilhamento OK, mas permissão NTFS restrita.</td>
+            <td>Solicite ajuste de grupo de segurança ao administrador do servidor de arquivos.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 10. COMO DESFAZER OU REVERTER -->
+      <h1 id="reversao">8. Como desfazer ou reverter</h1>
+      <ol>
+        <li><strong>Via Explorador de Arquivos:</strong> clique com o botão direito em <code>Z:</code> &rarr; <strong>Desconectar</strong>.</li>
+        <li><strong>Via Prompt / PowerShell:</strong>
+          <pre><code>net use Z: /delete</code></pre>
+        </li>
+        <li><strong>Credenciais residuais:</strong> se tiver usado credencial alternativa, abra <em>Gerenciador de Credenciais</em> &rarr; <em>Credenciais do Windows</em> e remova a entrada correspondente ao servidor.</li>
+      </ol>
+
+      <!-- 11. REFERÊNCIAS E DOCUMENTAÇÃO OFICIAL -->
+      <h1 id="referencias">9. Referências e documentação oficial</h1>
+      <ul>
+        <li>Microsoft Learn — Mapear uma unidade de rede no Windows: <a href="https://support.microsoft.com/pt-br/windows/mapear-uma-unidade-de-rede-no-windows-29gc85d2-927b-8fe8-c993-001122334455">support.microsoft.com</a> (verificar na página oficial).</li>
+        <li>Microsoft Learn — Comando <code>net use</code>: <a href="https://learn.microsoft.com/pt-br/windows-server/administration/windows-commands/net-use">learn.microsoft.com</a> (verificar na página oficial).</li>
+        <li>Microsoft Learn — <code>New-PSDrive</code> (PowerShell): <a href="https://learn.microsoft.com/pt-br/powershell/module/microsoft.powershell.management/new-psdrive">learn.microsoft.com</a> (verificar na página oficial).</li>
+      </ul>
+
+      <!-- 12. ÚLTIMA PÁGINA: AUTOR E LICENÇA -->
+      <section class="last-page" id="autor-licenca">
+        <h1>Informações do autor e licença</h1>
+
+        <div class="meta-block">
+          <p><strong>Autor:</strong> DanielDSZ &middot; github.com/DanielDSZ &middot; imdaniel.ds@gmail.com</p>
+          <p><strong>Data:</strong> 12/21/2026</p>
+          <p><strong>Licença:</strong> MIT License</p>
+        </div>
+
+        <div class="license-box">MIT License
+
+Copyright (c) 2026 DanielDSZ
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</div>
+      </section>
+
+    </div>
+  </div>
+
+</body>
+</html>
