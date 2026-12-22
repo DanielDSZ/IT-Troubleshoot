@@ -1,7 +1,5 @@
 # Mapeamento de Pasta
 
-**Presented by:** DanielDSZ
-
 ---
 
 ## Sumário
