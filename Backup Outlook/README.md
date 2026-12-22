@@ -1,8 +1,5 @@
 # Backup do Outlook
 
-**Presented by:** DanielDSZ  **Data:** 12/21/2026  
-**Ambiente:** Windows 11 + Outlook Clássico (Microsoft 365)  
-
 > **Suposição:** Este procedimento foca no **Outlook Clássico para Microsoft 365** no Windows 11 (única versão que suporta exportação/importação nativa de arquivos `.pst`), com conta configurada via Exchange Online, IMAP ou POP3, e backup local ou em rede.
 
 ---
