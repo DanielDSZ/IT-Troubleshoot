@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Configuração do FOG Project.</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 20mm 18mm 20mm 18mm;
+      @bottom-left {
+        content: "FOG Project em LAN com DHCP Ativo — Documentação Técnica";
+        font-family: "Helvetica Neue", Inter, Arial, sans-serif;
+        font-size: 8pt;
+        color: #7A8694;
+      }
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: "Helvetica Neue", Inter, Arial, sans-serif;
+        font-size: 8pt;
+        color: #7A8694;
+      }
+    }
+
+    @page :first {
+      margin: 0;
+      @bottom-left { content: none; }
+      @bottom-right { content: none; }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Helvetica Neue", Inter, Arial, sans-serif;
+      font-size: 10pt;
+      line-height: 1.55;
+      color: #2D3748;
+      background-color: #FFFFFF;
+    }
+
+    .cover-page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+      background-color: #D3DAE1;
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20mm 18mm 24mm 18mm;
+    }
+
+    .cover-bg-blur {
+      position: absolute;
+      inset: -40px;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(143, 180, 222, 0.85) 0%, rgba(143, 180, 222, 0) 48%),
+        radial-gradient(circle at 82% 15%, rgba(169, 200, 232, 0.9) 0%, rgba(169, 200, 232, 0) 45%),
+        radial-gradient(circle at 75% 78%, rgba(140, 196, 192, 0.42) 0%, rgba(140, 196, 192, 0) 42%),
+        radial-gradient(circle at 24% 85%, rgba(235, 196, 174, 0.36) 0%, rgba(235, 196, 174, 0) 38%),
+        radial-gradient(circle at 50% 50%, rgba(169, 200, 232, 0.5) 0%, rgba(211, 218, 225, 0) 60%);
+      filter: blur(42px);
+      z-index: 1;
+    }
+
+    .cover-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      opacity: 0.22;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    .cover-header {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+    }
+
+    .cover-presenter {
+      text-align: right;
+      color: #404040;
+      font-size: 9.5pt;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .cover-presenter strong {
+      display: block;
+      font-weight: 700;
+      font-size: 8.5pt;
+      letter-spacing: 0.02em;
+    }
+
+    .cover-rule {
+      width: 100%;
+      height: 1px;
+      background-color: #404040;
+      opacity: 0.85;
+    }
+
+    .cover-title-block {
+      position: relative;
+      z-index: 3;
+      text-align: left;
+    }
+
+    .cover-title {
+      margin: 0;
+      font-size: 60pt;
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      color: #404040;
+    }
+
+    h1 {
+      font-size: 18pt;
+      font-weight: 700;
+      color: #2D3748;
+      border-bottom: 2px solid #4F7FB8;
+      padding-bottom: 5px;
+      margin-top: 22px;
+      margin-bottom: 12px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h1:first-of-type { margin-top: 0; }
+
+    h2 {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #4F7FB8;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p { margin: 0 0 9px 0; }
+    ul, ol { margin: 0 0 10px 0; padding-left: 20px; }
+    li { margin-bottom: 4px; }
+
+    .toc {
+      background-color: #F7F9FC;
+      border: 1px solid #DCE3EC;
+      border-radius: 4px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      page-break-inside: avoid;
+    }
+
+    .toc ol {
+      margin: 0;
+      padding-left: 18px;
+      columns: 2;
+      column-gap: 24px;
+    }
+
+    .toc li { margin-bottom: 5px; font-size: 9.5pt; }
+    .toc a { color: #2D3748; text-decoration: none; }
+    .toc a:hover { color: #4F7FB8; }
+
+    pre {
+      background-color: #F2F4F7;
+      border: 1px solid #D8DFE8;
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8.5pt;
+      line-height: 1.45;
+      color: #1F2933;
+      overflow-x: auto;
+      margin: 8px 0 12px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8.8pt;
+      background-color: #EEF2F6;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #1F2933;
+    }
+
+    pre code { background-color: transparent; padding: 0; }
+
+    .callout {
+      padding: 10px 14px;
+      margin: 12px 0;
+      border-radius: 0 4px 4px 0;
+      border-left: 4px solid;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      font-size: 9.3pt;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 8pt;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .callout-tip { background-color: #F0F6FC; border-left-color: #4F7FB8; }
+    .callout-tip .callout-title { color: #366294; }
+
+    .callout-warning { background-color: #FDF3F2; border-left-color: #C53030; }
+    .callout-warning .callout-title { color: #9B2C2C; }
+
+    .callout-note { background-color: #F4F6F8; border-left-color: #6B7C93; }
+    .callout-note .callout-title { color: #4A5568; }
+
+    .screenshot-box {
+      border: 1.5px dashed #8FA4BC;
+      background-color: #F9FBFD;
+      color: #4A5E75;
+      padding: 14px 16px;
+      margin: 10px 0 14px 0;
+      text-align: center;
+      font-size: 8.8pt;
+      font-style: italic;
+      border-radius: 4px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px 0;
+      font-size: 9pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    th {
+      background-color: #4F7FB8;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 9px;
+      border: 1px solid #4F7FB8;
+    }
+
+    td {
+      padding: 7px 9px;
+      border: 1px solid #DCE3EC;
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td { background-color: #F7F9FC; }
+
+    .step-result {
+      font-size: 8.8pt;
+      color: #366294;
+      background-color: #F4F8FC;
+      padding: 4px 8px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+
+    a { color: #4F7FB8; text-decoration: underline; }
+
+    .last-page {
+      page-break-before: always;
+      break-before: page;
+      padding-top: 10px;
+    }
+
+    .meta-block {
+      background-color: #F7F9FC;
+      border: 1px solid #DCE3EC;
+      border-radius: 4px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      font-size: 10pt;
+    }
+
+    .meta-block p { margin: 0 0 6px 0; }
+    .meta-block p:last-child { margin-bottom: 0; }
+
+    .license-box {
+      background-color: #F9FAFB;
+      border: 1px solid #E2E8F0;
+      border-radius: 4px;
+      padding: 16px 18px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8.5pt;
+      line-height: 1.5;
+      color: #334155;
+      white-space: pre-wrap;
+    }
+
+    @media screen {
+      body { background-color: #E6EBF0; padding: 20px 0; }
+      .cover-page, .content-wrapper {
+        width: 210mm;
+        margin: 0 auto 20px auto;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      }
+      .content-wrapper { background-color: #FFFFFF; padding: 20mm 18mm; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. CAPA -->
+  <section class="cover-page">
+    <div class="cover-bg-blur"></div>
+    <div class="cover-grain"></div>
+
+    <div class="cover-header">
+      <div class="cover-presenter">
+        <strong>Presented by:</strong>
+        DanielDSZ
+      </div>
+      <div class="cover-rule"></div>
+    </div>
+
+    <div class="cover-title-block">
+      <h1 class="cover-title">FOG Project<br>no Ubuntu.</h1>
+    </div>
+  </section>
+
+  <!-- CONTEÚDO INTERNO -->
+  <div class="content-wrapper">
+    <div class="content">
+
+      <!-- 2. SUMÁRIO -->
+      <h1>Sumário</h1>
+      <nav class="toc">
+        <ol>
+          <li><a href="#visao-geral">Visão geral</a></li>
+          <li><a href="#prerequisitos">Pré-requisitos</a></li>
+          <li><a href="#conceitos-chave">Conceitos-chave</a></li>
+          <li><a href="#passo-a-passo">Passo a passo detalhado</a></li>
+          <li><a href="#verificacao">Como verificar que deu certo</a></li>
+          <li><a href="#dicas-boas-praticas">Dicas e boas práticas</a></li>
+          <li><a href="#solucao-problemas">Solução de problemas</a></li>
+          <li><a href="#reversao">Como desfazer ou reverter</a></li>
+          <li><a href="#referencias">Referências e documentação oficial</a></li>
+          <li><a href="#autor-licenca">Informações do autor e licença</a></li>
+        </ol>
+      </nav>
+
+      <!-- 3. VISÃO GERAL -->
+      <h1 id="visao-geral">1. Visão geral</h1>
+      <p>O <strong>FOG Project</strong> é uma solução livre de clonagem, implantação e gerenciamento de imagens de disco via rede (PXE). Em redes corporativas onde já existe um servidor DHCP ativo (firewall, roteador ou Windows Server), o FOG deve ser instalado <strong>sem o serviço DHCP local</strong>, evitando conflito de endereçamento IP e entregando o boot PXE via opções DHCP (66/67) ou ProxyDHCP.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Quando USAR</th>
+            <th>Quando NÃO usar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Padronização rápida de estações Windows/Linux em laboratório ou parque corporativo.</td>
+            <td>Redes sem permissão para alterar opções DHCP nem subir ProxyDHCP (ex.: VLANs bloqueadas).</td>
+          </tr>
+          <tr>
+            <td>Ambientes com DHCP corporativo já consolidado e governado por outra equipe.</td>
+            <td>Instalação em disco único pequeno sem espaço para imagens (recomenda-se armazenamento dedicado).</td>
+          </tr>
+          <tr>
+            <td>Inventário básico, multicast e tarefas agendadas de imagem.</td>
+            <td>MDM/gerenciamento completo de nuvem sem acesso à LAN física.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 4. PRÉ-REQUISITOS -->
+      <h1 id="prerequisitos">2. Pré-requisitos</h1>
+      <ul>
+        <li><strong>Sistema operacional:</strong> Ubuntu Server LTS (22.04 ou 24.04) atualizado.</li>
+        <li><strong>Rede:</strong> Endereço IP estático configurado (ex.: <code>192.0.2.10/24</code>), gateway e DNS válidos.</li>
+        <li><strong>Permissões:</strong> Acesso <code>sudo</code>/root no Ubuntu e permissão para editar o escopo DHCP (ou implantar <code>dnsmasq</code> como ProxyDHCP).</li>
+        <li><strong>Armazenamento:</strong> Mínimo de 100 GB livres em <code>/images</code> (ou partição dedicada).</li>
+        <li><strong>Portas de rede:</strong> TCP 80/443 (painel web e iPXE), UDP 69 (TFTP), UDP 4011 (ProxyDHCP, se usado), TCP/UDP de armazenamento NFS/FTP.</li>
+      </ul>
+
+      <div class="callout callout-note">
+        <span class="callout-title">Nota — Compatibilidade de versão</span>
+        A compatibilidade exata do instalador do FOG Project com versões mais recentes do Ubuntu (ex.: 24.04+) pode variar conforme o branch/release do projeto; confirme na documentação oficial antes de iniciar.
+      </div>
+
+      <!-- 5. CONCEITOS-CHAVE -->
+      <h1 id="conceitos-chave">3. Conceitos-chave</h1>
+      <table>
+        <thead>
+          <tr>
+            <th>Termo</th>
+            <th>Definição</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>PXE / iPXE</strong></td>
+            <td>Protocolo de inicialização pela rede que baixa o carregador do FOG antes do sistema operacional.</td>
+          </tr>
+          <tr>
+            <td><strong>DHCP Option 66 / 67</strong></td>
+            <td>Parâmetros do escopo DHCP que indicam o IP do servidor TFTP (Next-Server) e o arquivo de boot (ex.: <code>undionly.kpxe</code> ou <code>ipxe.efi</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>ProxyDHCP</strong></td>
+            <td>Serviço auxiliar (como <code>dnsmasq</code> em modo proxy) que fornece informações de boot PXE sem distribuir endereços IP, útil quando o DHCP atual não permite editar opções 66/67.</td>
+          </tr>
+          <tr>
+            <td><strong>Storage Node</strong></td>
+            <td>Diretório/servidor (padrão <code>/images</code>) onde ficam armazenadas as imagens capturadas e implantadas.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 6. PASSO A PASSO DETALHADO -->
+      <h1 id="passo-a-passo">4. Passo a passo detalhado</h1>
+
+      <h2>Etapa 1: Preparar o Ubuntu e validar o IP estático</h2>
+      <ol>
+        <li>Conecte-se ao servidor Ubuntu via SSH ou console local.</li>
+        <li>Atualize os índices e pacotes do sistema:
+          <pre><code>sudo apt update && sudo apt upgrade -y</code></pre>
+        </li>
+        <li>Verifique o IP estático e a interface ativa:
+          <pre><code>ip -br addr show</code></pre>
+          <span class="step-result">Resultado esperado: interface com IP fixo (ex.: <code>192.0.2.10/24</code>) e sem conflito com o pool DHCP.</span>
+        </li>
+        <li>Instale utilitários básicos (<code>git</code>, <code>curl</code>, <code>ufw</code>):
+          <pre><code>sudo apt install -y git curl ufw</code></pre>
+        </li>
+      </ol>
+
+      <h2>Etapa 2: Baixar e instalar o FOG Project sem DHCP local</h2>
+      <ol>
+        <li>Clone o repositório oficial do FOG Project em <code>/opt</code>:
+          <pre><code>cd /opt && sudo git clone https://github.com/FOGProject/fogproject.git</code></pre>
+        </li>
+        <li>Acesse a pasta do instalador e execute o script:
+          <pre><code>cd /opt/fogproject/bin && sudo ./installfog.sh</code></pre>
+        </li>
+        <li>Selecione a instalação normal (<strong>N</strong>) e confirme o tipo de SO (Linux/Debian-based).</li>
+        <li>Informe o endereço IP estático do servidor (<code>192.0.2.10</code>) quando solicitado.</li>
+        <li><strong>Ponto crítico — DHCP:</strong> quando o instalador perguntar <em>"Would you like to setup a DHCP router address?"</em> ou <em>"Did you leave the router address blank... install DHCP?"</em>, responda <strong>N</strong> (Não) para <strong>não</strong> iniciar o ISC DHCP do FOG.</li>
+        <li>Conclua as demais perguntas padrão, aguarde a instalação de pacotes/PHP/MariaDB e execute o ajuste de banco exibido no terminal (acessando <code>http://192.0.2.10/fog/management</code> e clicando em <em>Install/Update Schema</em>).<br>
+        <span class="step-result">Resultado esperado: painel web do FOG acessível e serviços <code>FOG*</code> ativos.</span></li>
+      </ol>
+
+      <div class="callout callout-warning">
+        <span class="callout-title">Atenção — Conflito de DHCP na LAN</span>
+        Nunca habilite o servidor DHCP nativo do FOG se já houver um DHCP ativo na rede LAN. Dois servidores DHCP respondendo na mesma broadcast domain causam falhas de IP e indisponibilidade de rede.
+      </div>
+
+      <h2>Etapa 3: Integrar o PXE ao DHCP existente (Opção A ou ProxyDHCP)</h2>
+      <p><strong>Opção A — DHCP corporativo editável (recomendado):</strong> no escopo DHCP ativo (ex.: <code>192.0.2.0/24</code>), configure:</p>
+      <ul>
+        <li><strong>Next-Server / Option 66 (Boot Server Host Name):</strong> <code>192.0.2.10</code></li>
+        <li><strong>Option 67 (Bootfile Name):</strong> <code>ipxe.efi</code> para UEFI (ou <code>undionly.kpxe</code> para Legacy BIOS).</li>
+      </ul>
+
+      <p><strong>Opção B — ProxyDHCP com <code>dnsmasq</code> (quando não é possível editar opções 66/67):</strong></p>
+      <ol>
+        <li>Instale o <code>dnsmasq</code>:
+          <pre><code>sudo apt install -y dnsmasq</code></pre>
+        </li>
+        <li>Crie a configuração de ProxyDHCP em <code>/etc/dnsmasq.d/ltsp.conf</code> (ajuste <code>192.0.2.0</code> para sua sub-rede):
+          <pre><code>sudo tee /etc/dnsmasq.d/ltsp.conf &gt; /dev/null &lt;&lt;'EOF'
+port=0
+log-dhcp
+tftp-root=/tftpboot
+dhcp-range=192.0.2.10,proxy
+dhcp-boot=tag:EFIx86,ipxe.efi
+dhcp-boot=tag:BIOS,undionly.kpxe
+pxe-service=X86PC,"Boot BIOS",undionly.kpxe
+pxe-service=BC_EFI,"Boot UEFI",ipxe.efi
+pxe-service=X86-64_EFI,"Boot UEFI64",ipxe.efi
+EOF</code></pre>
+        </li>
+        <li>Reinicie o <code>dnsmasq</code>:
+          <pre><code>sudo systemctl restart dnsmasq</code></pre>
+          <span class="step-result">Resultado esperado: serviço <code>dnsmasq</code> em execução (<code>active</code>) sem conflito na porta 53 (<code>port=0</code>).</span>
+        </li>
+      </ol>
+
+      <div class="callout callout-tip">
+        <span class="callout-title">Dica — Firewall UFW</span>
+        Se o firewall do Ubuntu estiver ativo, libere HTTP/HTTPS e TFTP antes de testar o boot PXE em uma estação cliente.
+      </div>
+
+      <!-- 7. VERIFICAÇÃO -->
+      <h1 id="verificacao">5. Como verificar que deu certo</h1>
+      <ol>
+        <li>Verifique os serviços principais no Ubuntu:
+          <pre><code>systemctl is-active apache2 mariadb tftpd-hpa FOGImageReplicator FOGMulticastManager</code></pre>
+        </li>
+        <li>Teste o download do arquivo iPXE via TFTP a partir de outra máquina Linux/cliente (ou localmente):
+          <pre><code>tftp 192.0.2.10 -c get ipxe.efi /tmp/teste-ipxe.efi && ls -lh /tmp/teste-ipxe.efi</code></pre>
+        </li>
+        <li>Ligue uma estação de teste configurada para <strong>Network Boot / PXE</strong>: confirme que ela recebe IP do DHCP existente e carrega o menu do FOG Project.</li>
+      </ol>
+
+      <!-- 8. DICAS E BOAS PRÁTICAS -->
+      <h1 id="dicas-boas-praticas">6. Dicas e boas práticas</h1>
+      <ul>
+        <li><strong>Segurança de rede:</strong> Isole o tráfego de implantação de imagens em VLAN dedicada ou janela de manutenção para evitar saturação de links.</li>
+        <li><strong>Backup de configuração:</strong> Faça cópia periódica de <code>/opt/fogproject</code>, <code>/var/www/fog</code> e dumps do banco <code>fog</code>.</li>
+        <li><strong>BIOS/UEFI:</strong> Em frotas mistas, priorize políticas DHCP por arquitetura (ou ProxyDHCP) para não travar estações UEFI com <code>undionly.kpxe</code>.</li>
+      </ul>
+
+      <!-- 9. SOLUÇÃO DE PROBLEMAS -->
+      <h1 id="solucao-problemas">7. Solução de problemas</h1>
+      <table>
+        <thead>
+          <tr>
+            <th>Problema</th>
+            <th>Causa provável</th>
+            <th>Solução</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Cliente recebe IP, mas exibe <em>PXE-E53: No filename received</em>.</td>
+            <td>Option 67 ausente no DHCP ou ProxyDHCP não respondendo.</td>
+            <td>Configure Option 66/67 no DHCP ou valide o <code>dnsmasq</code> e a captura de pacotes na porta UDP 67/4011.</td>
+          </tr>
+          <tr>
+            <td>Erro <em>TFTP open timeout</em>.</td>
+            <td>Serviço <code>tftpd-hpa</code> parado ou firewall bloqueando UDP 69.</td>
+            <td>Reinicie <code>tftpd-hpa</code> e libere UDP 69 no firewall/roteador.</td>
+          </tr>
+          <tr>
+            <td>Painel web não abre ou pede atualização de schema em loop.</td>
+            <td>Serviço MariaDB parado ou credenciais divergentes em <code>.fogsettings</code>.</td>
+            <td>Verifique <code>systemctl status mariadb</code> e revise <code>/opt/fogproject/.fogsettings</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 10. COMO DESFAZER OU REVERTER -->
+      <h1 id="reversao">8. Como desfazer ou reverter</h1>
+      <ol>
+        <li><strong>Remover ProxyDHCP:</strong> apague <code>/etc/dnsmasq.d/ltsp.conf</code> e pare/remova o <code>dnsmasq</code> se não for mais necessário.</li>
+        <li><strong>Reverter DHCP:</strong> remova as opções 66/67 do escopo no servidor DHCP corporativo.</li>
+        <li><strong>Desativar serviços do FOG:</strong> pare os serviços <code>FOG*</code> e, se necessário, restaure o snapshot da VM do Ubuntu anterior à instalação.</li>
+      </ol>
+
+      <!-- 11. REFERÊNCIAS E DOCUMENTAÇÃO OFICIAL -->
+      <h1 id="referencias">9. Referências e documentação oficial</h1>
+      <ul>
+        <li>FOG Project — Documentação oficial: <a href="https://docs.fogproject.org/">docs.fogproject.org</a> (verificar na página oficial).</li>
+        <li>FOG Project — Repositório GitHub: <a href="https://github.com/FOGProject/fogproject">github.com/FOGProject/fogproject</a> (verificar na página oficial).</li>
+        <li>FOG Project Wiki — ProxyDHCP / dnsmasq: <a href="https://wiki.fogproject.org/wiki/index.php/BIOS_and_UEFI_Co-Existence#Using_dnsmasq_on_Ubuntu_18.04">wiki.fogproject.org</a> (verificar na página oficial).</li>
+        <li>Ubuntu Server — Documentação oficial: <a href="https://ubuntu.com/server/docs">ubuntu.com/server/docs</a> (verificar na página oficial).</li>
+      </ul>
+
+      <!-- 12. ÚLTIMA PÁGINA: AUTOR E LICENÇA -->
+      <section class="last-page" id="autor-licenca">
+        <h1>Informações do autor e licença</h1>
+
+        <div class="meta-block">
+          <p><strong>Autor:</strong> DanielDSZ &middot; github.com/DanielDSZ &middot; imdaniel.ds@gmail.com</p>
+          <p><strong>Data:</strong> 12/22/2026</p>
+          <p><strong>Licença:</strong> MIT License</p>
+        </div>
+
+        <div class="license-box">MIT License
+
+Copyright (c) 2026 DanielDSZ
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</div>
+      </section>
+
+    </div>
+  </div>
+
+</body>
+</html>
